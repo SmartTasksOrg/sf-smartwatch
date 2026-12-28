@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sf-smartwatch"
-version = "0.1.0"
+version = "0.1.1"
 description = "Coupling-density monitor for multi-agent systems: measures how densely agents talk to each other, raises graded alerts, and proposes or issues resets before coordination outgrows human oversight."
 readme = "README.md"
 requires-python = ">=3.10"
