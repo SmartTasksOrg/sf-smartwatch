@@ -91,14 +91,32 @@ public sealed class Client : IDisposable
     /// <summary>POST /v1/events with {"events": [...]}.</summary>
     public object? Events(List<object?> events) => Request(HttpMethod.Post, "/v1/events", Json.Obj(("events", events)));
 
+    /// <summary>An idempotent agent request, retried on a transient transport fault. A fresh connection per request
+    /// (Connection: close) is sometimes closed by the monitor mid-exchange ("the response ended prematurely" / a
+    /// connection reset); the runtime auto-retries a GET on that fault but never a POST, so the ack POST would
+    /// otherwise surface it. Both of these calls are safe to repeat: re-reading the commands is free, and acking a
+    /// reset twice is a no-op (spec/PORTING.md item 10). POST /v1/events is not routed here: resending events could
+    /// double-count, and the Reporter already keeps a failed batch for its next send.</summary>
+    object? Idempotent(HttpMethod method, string path, object? body = null)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { return Request(method, path, body); }
+            catch (Exception e) when (attempt < 4 && e is HttpRequestException or IOException or TaskCanceledException)
+            {
+                Thread.Sleep(25 * attempt); // 25, 50, 75 ms, then give up and let the caller handle it
+            }
+        }
+    }
+
     /// <summary>GET /v1/agents/{id}/commands: the commands list.</summary>
     public List<object?> Commands(string agentId) =>
-        Json.AsArr(Json.Get(Request(HttpMethod.Get, $"/v1/agents/{QuoteId(agentId)}/commands"), "commands"))
+        Json.AsArr(Json.Get(Idempotent(HttpMethod.Get, $"/v1/agents/{QuoteId(agentId)}/commands"), "commands"))
         ?? throw new HttpRequestException("the answer has no commands list");
 
     /// <summary>POST /v1/resets/{reset_id}/ack with {"agent_id": ...}.</summary>
     public object? Ack(string resetId, string agentId) =>
-        Request(HttpMethod.Post, $"/v1/resets/{QuoteId(resetId)}/ack", Json.Obj(("agent_id", agentId)));
+        Idempotent(HttpMethod.Post, $"/v1/resets/{QuoteId(resetId)}/ack", Json.Obj(("agent_id", agentId)));
 
     public void Dispose() => http.Dispose();
 }
