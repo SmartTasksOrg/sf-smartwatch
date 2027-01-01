@@ -12,6 +12,23 @@ Keywords: multi-agent coupling · inter-agent communication density · cascade e
 
 ---
 
+<!-- smarttasks-stackmap -->
+## ðŸ§± Where this fits in the stack
+
+Position of **sf-smartwatch** in the SmartTasks / IAIso dependency graph, derived from the repos' own manifests. Full map: [dependency & link matrix](https://github.com/SmartTasksOrg/IAISO/blob/main/IAIso/DEPENDENCY_MATRIX.md).
+
+**Supporting repos it depends on (upstream):** none declared â€” this repo stands alone at the base of its chain.
+
+**Dependent repos that build on it (downstream):** none declared yet.
+
+```mermaid
+flowchart TD
+  sf_smartwatch([sf-smartwatch]):::self
+  fam([SmartTasks / IAIso family]) -.composes with.- sf_smartwatch
+  classDef self fill:#0b6,stroke:#073,color:#fff;
+```
+<!-- /smarttasks-stackmap -->
+
 ## 🔎 Symptoms you may be seeing
 
 - Your agents are **talking to each other more and more** and you have no number for it.
